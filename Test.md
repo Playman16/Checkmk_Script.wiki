@@ -38,6 +38,9 @@ while read -r HOSTNAME || [[ -n "$HOSTNAME" ]]; do
 done < config.txt
 
 ```
+
+
+
 Erklärung:
 ```bash
 #!/bin/bash
