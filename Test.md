@@ -27,7 +27,7 @@ while read -r HOSTNAME || [[ -n "$HOSTNAME" ]]; do
     # Query Livestatus for host info
     LIVESTATUS_SOCKET="/var/lib/check_mk/live"
     LIVESTATUS_QUERY="GET hosts\nFilter: name = $HOSTNAME\nLimit: 1\nColumns: name\nOutputFormat: json\n"
-    HOST_OUTPUT=$(echo -e "$LIVESTATUS_QUERY" | unixcat "$LIVESTATUS_SOCKET" | sed '1,1d')
+    HOST_OUTPUT=$(echo -e "$LIVESTATUS_QUERY" | nc "$LIVESTATUS_SOCKET" | sed '1,1d')
     
     # Check if host is being monitored
     if [ "$HOST_OUTPUT" == "[]" ]; then
@@ -71,7 +71,7 @@ while read -r HOSTNAME || [[ -n "$HOSTNAME" ]]; do
     # Abfrage von Livestatus für Host-Informationen
     LIVESTATUS_SOCKET="/var/lib/check_mk/live"
     LIVESTATUS_QUERY="GET hosts\nFilter: name = $HOSTNAME\nLimit: 1\nColumns: name\nOutputFormat: json\n"
-    HOST_OUTPUT=$(echo -e "$LIVESTATUS_QUERY" | unixcat "$LIVESTATUS_SOCKET" | sed '1,1d')
+    HOST_OUTPUT=$(echo -e "$LIVESTATUS_QUERY" | nc "$LIVESTATUS_SOCKET" | sed '1,1d')
 ```
 die Bedingung liest eine Zeile aus der Konfigurationsdatei und speichert den Hostnamen in der Variablen $HOSTNAME. Wenn keine weiteren Zeilen in der Konfigurationsdatei vorhanden sind, wird die Schleife beendet. || [[ -n "$HOSTNAME" ]] stellt sicher, dass die Schleife auch dann weiterläuft, wenn die letzte Zeile der Konfigurationsdatei keine neue Zeile enthält.
 
@@ -79,7 +79,7 @@ Die Variable LIVESTATUS_SOCKET speichert den Pfad des Livestatus-Sockets
 
 Die Variable LIVESTATUS_QUERY speichert die Livestatus-Abfrage. Dabei wird der aktuelle Hostname in die Abfrage eingefügt.
 
-HOST_OUTPUT= führt die Livestatus-Abfrage aus und speichert das Ergebnis in der Variablen $HOST_OUTPUT. Dabei wird die Abfrage an unixcat übergeben, dass die Verbindung zum Livestatus-Socket herstellt. sed '1,1d' entfernt die erste Zeile des Ergebnisses, die den Abfragetyp enthält.
+HOST_OUTPUT= führt die Livestatus-Abfrage aus und speichert das Ergebnis in der Variablen $HOST_OUTPUT. Dabei wird die Abfrage an nc übergeben, dass die Verbindung zum Livestatus-Socket herstellt, jedoch habe hiermit noch Probleme. sed '1,1d' entfernt die erste Zeile des Ergebnisses, die den Abfragetyp enthält.
 Das Ergebnis der Abfrage kann nun weiterverarbeitet werden, um festzustellen, ob der Host überwacht wird.
 
 ```bash
