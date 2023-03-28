@@ -56,8 +56,6 @@ fi
 ```
 Der Bash-Code prüft, ob der Prozess "cmc" läuft, indem er mit dem Befehl pgrep cmc alle Prozesse sucht, die "cmc" im Namen haben. Mit >/dev/null 2>&1 wird die Standardausgabe (stdout) und die Fehlerausgabe (stderr) von pgrep umgeleitet, so dass sie nicht in der Konsole ausgegeben wird.
 
-Wieso habe ich das gemacht: Dadurch wird das Skript bei einem fehlenden Prozess "cmc" nicht mit einer Fehlermeldung belastet.
-
 ```bash
 # Prüfen, ob die Konfigurationsdatei existiert
 if [ ! -f config.txt ]; then
@@ -79,7 +77,7 @@ die Bedingung liest eine Zeile aus der Konfigurationsdatei und speichert den Hos
 
 Die Variable LIVESTATUS_SOCKET speichert den Pfad des Livestatus-Sockets
 
-Die Variable LIVESTATUS_QUERY speichert die Livestatus-Abfrage in der Variablen $LIVESTATUS_QUERY. Dabei wird der aktuelle Hostname in die Abfrage eingefügt.
+Die Variable LIVESTATUS_QUERY speichert die Livestatus-Abfrage. Dabei wird der aktuelle Hostname in die Abfrage eingefügt.
 
 HOST_OUTPUT= führt die Livestatus-Abfrage aus und speichert das Ergebnis in der Variablen $HOST_OUTPUT. Dabei wird die Abfrage an unixcat übergeben, dass die Verbindung zum Livestatus-Socket herstellt. sed '1,1d' entfernt die erste Zeile des Ergebnisses, die den Abfragetyp enthält.
 Das Ergebnis der Abfrage kann nun weiterverarbeitet werden, um festzustellen, ob der Host überwacht wird.
