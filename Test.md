@@ -89,79 +89,27 @@ else
     echo "$HOSTNAME is not being monitored"
     exit 1
 fi
+done < config.txt
 ```
-Diese Codezeilen überprüfen, ob der Hostname, der aus der Konfigurationsdatei oder dem Argument extrahiert wurde, von Check_MK überwacht wird. Die Ausgabe der Livestatus-Abfrage wird in der Variablen $result gespeichert. Das Kommando grep sucht in dieser Ausgabe nach dem Hostnamen und gibt 0 zurück, wenn der Hostname gefunden wurde, und 1, wenn nicht.
+Dieser Codeblock überprüft, ob der aktuelle Hostname, der in der Variable HOSTNAME gespeichert ist, von Check_MK überwacht wird.
+Die Ausgabe von Check_MK wird in der Variablen result gespeichert. Der Befehl grep sucht nach dem Hostnamen in der Ausgabe. Wenn der Hostname in der Ausgabe gefunden wird, wird die Meldung ausgegeben, dass der Hostname überwacht wird. 
 
 
-## Die Lösung in Python:
 
 
-```python
-#!/usr/bin/env python
 
-import json, os, socket, subprocess
 
-#Überprüfen, ob der Prozess "cmc" läuft
-try:
-    subprocess.check_output(["pgrep", "cmc"])
-    cmc_running = True
 
-except subprocess.CalledProcessError:
-    cmc_running = False
 
-```
-Dieser Befehl führt einen Shell-Befehl aus, der alle Prozess-IDs von Prozessen zurückgibt, die den String "cmc" im Namen haben. Das pgrep-Kommando wird hierbei verwendet, um nach Prozessen zu suchen, die auf einem Linux-System ausgeführt werden. Wenn der Prozess mit dem Namen "cmc" läuft, wird eine Prozess-ID zurückgegeben, andernfalls wird eine Fehlermeldung ausgegeben.
 
-```python
-#Wenn der Prozess "cmc" läuft, den überwachten Host abrufen:
-if cmc_running:
-    # Für eine lokale Site: Dateipfad zum Socket
-    address = "%s/tmp/run/live" % os.getenv("OMD_ROOT")
-    # Für lokale/remote Sites: TCP-Adresse/Port für Livestatus-Socket
-    #address = ("localhost", 6557)
-```
-Diese Zeile legt die Adresse des Livestatus-Sockets fest, an den das Skript sich verbinden soll. Die Adresse wird aus der Umgebungsvariable "OMD_ROOT" ausgelesen und an "/tmp/run/live" angehängt.
 
-```python
-    # Verbindung zu Livestatus herstellen
-    family = socket.AF_INET if type(address) == tuple else socket.AF_UNIX
-    sock = socket.socket(family, socket.SOCK_STREAM)
-    sock.connect(address)
-```
-Hier wird die Familie des Sockets festgelegt: Entweder AF_INET für einen TCP-Socket oder AF_UNIX für einen UNIX-Socket.
-Es wird eine Socket-Verbindung zur Livestatus-Adresse aufgebaut.
-```python
-    # Unsere Anfrage senden und Livestatus wissen lassen, dass wir fertig sind
-    sock.sendall("GET hosts\nColumns: name\nFilter: state = 0\nOutputFormat: json\n")
-    sock.shutdown(socket.SHUT_WR)
-```
-Hier wird ein GET-Befehl an den Livestatus-Server gesendet, der den aktuellen Status abruft und als JSON formatiert ausgibt. Anschließend wird die Schreibseite des Sockets geschlossen.
-```python
-    # Die Antwort als JSON-String empfangen
-    chunks = []
-    while len(chunks) == 0 or chunks[-1] != "":
-        chunks.append(sock.recv(4096))
-    sock.close()
-    reply = "".join(chunks)
-```
-Hier wird die Antwort des Servers empfangen, die möglicherweise in mehreren Teilen (Chunks) ankommt. Die Chunks werden in eine Liste gespeichert, bis das Ende der Antwort erreicht ist. Dann wird der Socket geschlossen und die einzelnen Chunks werden zu einem String zusammengefügt.
-```python
-    # Die geparste Antwort ausgeben
-    hostnames = json.loads(reply)
-    if len(hostnames) > 0:
-        monitored_host = hostnames[0]["name"]
-    else:
-        monitored_host = "unknown"
-else:
-    monitored_host = "cmc is not running"
-```
-Hier wird die Antwort von Livestatus als JSON interpretiert 
-Sowie Überprüft wie viele Host von Livestatus überwacht werden
-```python
-# Ausgabe des Ergebnisses
-print("cmc status: %s" % ("running" if cmc_running else "not running"))
-print("monitored host: %s" % monitored_host)
-```
-Zum Schluss noch eine Abschließende Ausgabe zur Übersicht
+
+
+
+
+
+
+
+
 
 
